@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>i-Health | Fingerprint Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #111827;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px 24px 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+      border: 1px solid #e5e7eb;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 18px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    label {
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    select {
+      min-width: 220px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #bfdbfe;
+      background: #ffffff;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn span.icon {
+      font-size: 17px;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #16a34a, #15803d);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="subtitle">Prototype · Offline Demo</div>
+    <div class="title">i-Health · Fingerprint Login</div>
+    <p class="hint">
+      Select a fingerprint ID to simulate Aadhaar-linked biometric login. On a real system, this would
+      be replaced by a fingerprint scanner device.
+    </p>
+
+    <div class="row">
+      <div>
+        <label for="template">Select fingerprint ID</label>
+        <select id="template">
+          <option value="">— Select fingerprint ID —</option>
+          <option value="FT1023">FT1023 (Aman Kumar)</option>
+          <option value="FT1044">FT1044 (Riya Sharma)</option>
+          <option value="FT1023">FT1023 (Aman Kumar)</option>
+          <option value="FT1044">FT1044 (Riya Sharma)</option>
+          <option value="FT1050">FT1050 (Rahul Verma)</option>
+        </select>
+      </div>
+
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn" onclick="handleScan()">
+          <span class="icon">🖐️</span>
+          Scan Finger
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      This demo runs fully in the browser. When you scan, the patient’s unified profile is loaded and
+      the dashboard opens automatically.
+    </p>
+  </div>
+
+  <script>
+    // 🔐 Demo patient data (would come from database / Aadhaar in real system)
+    const LOCAL_PATIENTS = {
+      "FT1023": {
+        fingerprint_id: "FT1023",
+        name: "Aman Kumar",
+        ihealth_id: "IH001",
+        dob: "2003-06-12",
+        gender: "Male",
+        mobile: "9876543210",
+        blood_group: "O+",
+        allergies: "Penicillin",
+        chronic_conditions: "Asthma",
+        current_meds: "Salbutamol inhaler - 100mcg - as needed",
+        risk_flags: "Asthma – avoid dust, smoke, penicillin group antibiotics.",
+        emergency_contact_name: "Ramesh Kumar (father)",
+        emergency_contact_phone: "9876500011",
+        emergency_hospital: "City Care Hospital",
+        emergency_ambulance_no: "108",
+        health_tips:
+          "Use inhaler with spacer; avoid known triggers; keep rescue inhaler always accessible.",
+        diet_plan:
+          "Balanced diet rich in fruits & vegetables; avoid very cold beverages; adequate hydration.",
+        ai_note:
+          "AI suggests good current control; maintain inhaler technique, lung function tests annually.",
+        organ_heart: "Healthy — BP under control",
+        organ_lungs: "Asthma — controlled with inhaler",
+        organ_liver: "Normal function",
+        organ_kidney: "Normal function",
+        height_cm: 170,
+        weight_kg: 62,
+        // 👇 replace filename if your photo is different
+        photo: "aman.jpg",
+        // 👇 vitals trend for graphs (last 5 visits)
+        bp_trend: [118, 120, 119, 121, 120],
+        spo2_trend: [97, 98, 98, 97, 99]
+      },
+      "FT1044": {
+        fingerprint_id: "FT1044",
+        name: "Riya Sharma",
+        ihealth_id: "IH002",
+        dob: "2001-01-02",
+        gender: "Female",
+        mobile: "9985600000",
+        blood_group: "B+",
+        allergies: "NSAIDs",
+        chronic_conditions: "Borderline hypertension",
+        current_meds: "Occasional NSAID for pain",
+        risk_flags: "Slightly elevated BP; family history of hypertension.",
+        emergency_contact_name: "Meena Sharma (mother)",
+        emergency_contact_phone: "9876500012",
+        emergency_hospital: "District General Hospital",
+        emergency_ambulance_no: "108",
+        health_tips:
+          "Limit added salt; regular brisk walking; 7–8 hours sleep; avoid smoking & second-hand smoke.",
+        diet_plan:
+          "DASH-style diet; more fruits, vegetables, whole grains; reduce packaged & fried foods.",
+        ai_note:
+          "AI suggests 6-monthly BP checks and yearly blood sugar & lipid profile monitoring.",
+        organ_heart: "Slightly elevated BP — monitor",
+        organ_lungs: "Normal function",
+        organ_liver: "Normal function",
+        organ_kidney: "Normal function",
+        height_cm: 160,
+        weight_kg: 68,
+        // 👇 replace filename if your photo is different
+        photo: "riya.jpg",
+        // 👇 higher BP trend for demo
+        bp_trend: [132, 135, 138, 136, 134],
+        spo2_trend: [98, 98, 97, 98, 97]
+      }
+    };
+    function handleScan() {
+      const select = document.getElementById("template");
+      const fid = select.value.trim();
+
+      if (!fid) {
+        alert("Please select a fingerprint ID first.");
+        return;
+      }
+
+      const patient = LOCAL_PATIENTS[fid];
+      if (!patient) {
+        alert("No data found for this fingerprint ID (demo).");
+        return;
+      }
+
+      // Save to sessionStorage so dashboard.html can read it
+      try {
+        sessionStorage.setItem("ihealth_user", JSON.stringify(patient));
+      } catch (e) {
+        console.error("Unable to store in sessionStorage", e);
+      }
+
+      // ✅ Auto-open dashboard immediately
+      window.location.href = "dashboard.html";
+    }
+  </script>
+</body>
+</html>

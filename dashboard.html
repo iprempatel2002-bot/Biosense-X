@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+
+/* ✅ PASTE ALL THE CSS I GAVE YOU HERE */
+
+/* link style */
+.organ-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+/* clickable heart effect */
+.organ-item.heart-card {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.organ-item.heart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+</style>
+  <meta charset="UTF-8" />
+  <title>i-Health | Patient Dashboard (Offline Demo)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f1ff, #f6fbff);
+      padding: 24px 10px;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1180px;
+    }
+
+    .back-link {
+      font-size: 13px;
+      text-decoration: none;
+      color: #2563eb;
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-link::before {
+      content: "← ";
+    }
+
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-row,
+    .bottom-row {
+      display: flex;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .top-row .card {
+      flex: 1;
+    }
+
+    .profile-card {
+      flex: 1.3;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .card-soft {
+      background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(246,252,255,0.97));
+    }
+
+    .card-title {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .pill-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .pill-warn {
+      background: #fff7ed;
+      color: #c05621;
+    }
+
+    .profile-header {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .photo-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #bfdbfe);
+      border: 3px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .name-block h1 {
+      font-size: 21px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .name-block .sub-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .row {
+      display: flex;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .col {
+      flex: 1;
+    }
+
+    .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .value {
+      font-size: 13px;
+      color: #1f2933;
+    }
+
+    .score-row {
+      margin-top: 12px;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-indicator {
+      position: absolute;
+      top: -2px;
+      width: 2px;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 999px;
+      left: 60%;
+      transition: left 0.4s ease;
+    }
+
+    .score-text {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .organs-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .organ-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .organ-item {
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .organ-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .organ-status {
+      font-size: 12px;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .tag-green {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .tag-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tag-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .list-block {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .list-block .label {
+      margin-bottom: 2px;
+    }
+
+    .list-block .value {
+      font-size: 12px;
+    }
+
+    .call-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      background: #ef4444;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(248, 113, 113, 0.6);
+    }
+
+    .call-btn span {
+      font-size: 13px;
+    }
+
+    .emergency-text {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+
+    .ai-tabs {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ai-tab {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .ai-summary {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .chart-card {
+      height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .chart-container {
+      flex: 1;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    @media (max-width: 900px) {
+      .top-row,
+      .bottom-row {
+        flex-direction: column;
+      }
+      .profile-card { flex: 1; }
+    }
+/* === Profile Photo Styling === */
+.photo-circle img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #dbe3ff;
+}
+.profile-photo {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e2ecff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    background-color: #fff;
+}
+.photo-circle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #d9e9ff, #ffffff);
+    padding: 10px;
+}
+/* ---------- Dashboard cards & layout ---------- */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(18,35,70,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
+  padding: 22px;
+  margin: 18px;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 44px rgba(18,35,70,0.10);
+}
+
+/* chart card specific */
+.chart-card {
+  padding: 18px;
+  border-radius: 14px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* chart canvas responsive container */
+.chart-wrap {
+  width: 100%;
+  height: 240px;
+  position: relative;
+}
+
+/* axis / grid subtle, clinical feel */
+.canvas-chart .chartjs-render-monitor {
+  border-radius: 10px;
+}
+
+/* Tooltip badge style (we draw a HTML tooltip via Chart.js) */
+.custom-tooltip {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -120%);
+  background: linear-gradient(180deg, rgba(8,26,64,0.96), rgba(3,18,44,0.96));
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  white-space: nowrap;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+/* make the tooltip caret */
+.custom-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: inherit;
+}
+
+/* make chart points bigger on hover */
+.chart-point {
+  transition: r 150ms ease;
+}
+
+/* small responsive tweak */
+@media (max-width: 880px) {
+  .chart-wrap { height: 200px; }
+  .card { margin: 14px; padding: 16px; }
+}
+  </style>
+</head>
+
+<body>
+<div class="page">
+  <a href="index.html" class="back-link">Back to scan</a>
+
+  <div class="layout">
+
+    <!-- ▣ TOP ROW -->
+    <div class="top-row">
+
+      <!-- 🧍 PATIENT PROFILE -->
+      <div class="card card-soft profile-card">
+        <div class="card-title">
+          <span>PATIENT PROFILE</span>
+          <span class="pill">Unified health profile</span>
+        </div>
+
+        <div class="profile-header">
+          <div class="photo-circle">
+    <img id="patient_photo" class="profile-photo" src="aman.jpg" alt="Patient Photo">
+</div>
+
+
+          <div class="name-block">
+            <h1 id="patient_name">Loading...</h1>
+            <div class="sub-label">i-Health ID: <span id="ihealth_id">—</span></div>
+            <div class="sub-label" id="height_weight_bmi">
+              Height — · Weight — · BMI —
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="label">DOB</div>
+            <div class="value" id="dob">—</div>
+          </div>
+          <div class="col">
+            <div class="label">Gender</div>
+            <div class="value" id="gender">—</div>
+          </div>
+          <div class="col">
+            <div class="label">Blood Group</div>
+            <div class="value" id="blood_group">—</div>
+          </div>
+          <div class="col">
+            <div class="label">Mobile</div>
+            <div class="value" id="mobile">—</div>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-label">OVERALL HEALTH SCORE (AI)</div>
+          <div class="score-bar">
+            <div class="score-indicator" id="score_indicator"></div>
+          </div>
+          <div class="score-text" id="score_text">
+            Stable – routine follow-up recommended.
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 10px;">
+          <div class="col">
+            <div class="label">Allergies</div>
+            <div class="value" id="allergies">—</div>
+          </div>
+          <div class="col">
+            <div class="label">Chronic conditions</div>
+            <div class="value" id="chronic_conditions">—</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 6px;">
+          <div class="col">
+            <div class="label">Current medications</div>
+            <div class="value" id="current_meds">—</div>
+          </div>
+          <div class="col">
+            <div class="label">Clinical risk flags</div>
+            <div class="value" id="risk_flags">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🫁 ORGAN HEALTH -->
+      <div class="card card-soft">
+        <div class="card-title">
+          <span>ORGAN HEALTH OVERVIEW</span>
+          <span class="pill">Live metrics</span>
+        </div>
+
+        <div class="organs-layout">
+          <div class="organ-grid">
+           <a href="heart.html" class="organ-link">
+  <div class="organ-item heart-card">
+    <div class="organ-label-row">
+      <span>♡ HEART</span>
+      <span class="tag-green">Healthy</span>
+    </div>
+    <div class="organ-status">BP under control</div>
+  </div>
+</a>
+
+           <a href="lungs.html" class="organ-link">
+  <div class="organ-item lungs-card">
+    <div class="organ-label-row">
+      <span>🫁 LUNGS</span>
+      <span class="tag-amber">Needs care</span>
+    </div>
+    <div class="organ-status">Asthma – controlled with inhaler</div>
+  </div>
+</a>
+            <a href="liver.html" class="organ-link">
+  <div class="organ-item liver-card">
+    <div class="organ-label-row">
+      <span>🧬 LIVER</span>
+      <span class="tag-green">Normal</span>
+    </div>
+    <div class="organ-status">Normal function</div>
+  </div>
+</a>
+           <a href="kidneys.html" class="organ-link">
+  <div class="organ-item kidneys-card">
+    <div class="organ-label-row">
+      <span>🟢 KIDNEYS</span>
+      <span class="tag-green">Normal</span>
+    </div>
+    <div class="organ-status">Normal function</div>
+  </div>
+</a>
+
+      <!-- 🚨 EMERGENCY + AI -->
+      <div class="card card-soft">
+        <div class="card-title">
+          <span>EMERGENCY SUMMARY</span>
+          <span class="pill-danger">Allergy alert</span>
+        </div>
+
+        <div class="list-block">
+          <div class="label">Emergency contact</div>
+          <div class="value" id="emergency_contact">—</div>
+        </div>
+
+        <div class="list-block">
+          <div class="label">Preferred hospital</div>
+          <div class="value" id="preferred_hospital">—</div>
+        </div>
+
+        <div class="list-block">
+          <div class="label">Ambulance route</div>
+          <div class="value" id="ambulance_route">—</div>
+        </div>
+
+        <button class="call-btn">
+          🚑 <span>Call ambulance (demo)</span>
+        </button>
+
+        <p class="emergency-text">
+          In a real deployment this button can be connected with 108 / hospital
+          control room.
+        </p>
+
+        <div class="card-title" style="margin-top: 10px;">
+          <span>AI HEALTH INSIGHTS (BETA)</span>
+        </div>
+
+        <div class="ai-tabs">
+          <span class="ai-tab">Risk summary</span>
+          <span class="ai-tab">Recommendations</span>
+          <span class="ai-tab">Lifestyle &amp; diet</span>
+        </div>
+
+        <p class="ai-summary" id="ai_risk_summary">
+          Overall risk is low. Vitals, BMI and organ status are within healthy
+          range. Continue present lifestyle and yearly check-ups.
+        </p>
+      </div>
+    </div>
+
+    <!-- ▣ BOTTOM ROW: GRAPHS -->
+    <div class="bottom-row">
+      <div class="card chart-card">
+        <div class="card-title">
+          <span>BLOOD PRESSURE (MMHG)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="bpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-title">
+          <span>SpO₂ (%)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="spo2Chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ----- Demo data (works even without backend) -----
+  const LOCAL_PATIENTS = {
+
+  "FT1023": {
+    name: "Aman Kumar",
+    ihealth_id: "IH001",
+    dob: "2003-06-12",
+    gender: "Male",
+    mobile: "9876543210",
+    blood_group: "O+",
+    height_cm: 170,
+    weight_kg: 62,
+    bmi: 21.5,
+    allergies: "Penicillin",
+    chronic_conditions: "Asthma",
+    current_meds: "Salbutamol inhaler - 100mcg - as needed",
+    risk_flags: "Asthma – avoid dust, smoke, penicillin group antibiotics.",
+    emergency_contact: "Ramesh Kumar (Father), 9876500011",
+    preferred_hospital: "District General Hospital",
+    ambulance_route: "Dedicated number 108",
+    ai_risk_summary:
+      "Overall risk is low. Vitals, BMI and organ status are within healthy range. Continue present lifestyle and yearly check-ups."
+  },
+
+  "FT1044": {
+    name: "Riya Sharma",
+    ihealth_id: "IH002",
+    dob: "2001-09-18",
+    gender: "Female",
+    mobile: "9898989898",
+    blood_group: "A+",
+    height_cm: 162,
+    weight_kg: 55,
+    bmi: 21.0,
+    allergies: "None",
+    chronic_conditions: "None",
+    current_meds: "Daily multivitamin",
+    risk_flags: "No major risks identified.",
+    emergency_contact: "Suresh Sharma (Father), 9876512345",
+    preferred_hospital: "City Care Hospital",
+    ambulance_route: "108 Emergency Service",
+    ai_risk_summary:
+      "Patient is in excellent condition with healthy cardiac, lung, liver and kidney function."
+  },
+
+  "FT1050": {
+    name: "Rahul Verma",
+    ihealth_id: "IH003",
+    dob: "1995-04-25",
+    gender: "Male",
+    mobile: "9811223344",
+    blood_group: "B+",
+    height_cm: 175,
+    weight_kg: 78,
+    bmi: 25.5,
+    allergies: "Dust",
+    chronic_conditions: "High blood pressure",
+    current_meds: "Amlodipine 5mg once daily",
+    risk_flags: "Hypertension – reduce salt, regular BP check.",
+    emergency_contact: "Neha Verma (Wife), 9876123456",
+    preferred_hospital: "Metro Heart Hospital",
+    ambulance_route: "Hospital ambulance / 108 emergency",
+    ai_risk_summary:
+      "Moderate cardiac risk due to high BP. Needs lifestyle modification and regular follow-up."
+  }
+
+}; 
+  function populateFromObject(p) {
+    document.getElementById("patient_name").textContent = p.name;
+    document.getElementById("ihealth_id").textContent = p.ihealth_id;
+    document.getElementById("dob").textContent = p.dob;
+    document.getElementById("gender").textContent = p.gender;
+    document.getElementById("blood_group").textContent = p.blood_group;
+    document.getElementById("mobile").textContent = p.mobile;
+
+    const hw = `Height ${p.height_cm} cm · Weight ${p.weight_kg} kg · BMI ${p.bmi}`;
+    document.getElementById("height_weight_bmi").textContent = hw;
+
+    document.getElementById("allergies").textContent = p.allergies;
+    document.getElementById("chronic_conditions").textContent = p.chronic_conditions;
+    document.getElementById("current_meds").textContent = p.current_meds;
+    document.getElementById("risk_flags").textContent = p.risk_flags;
+    document.getElementById("emergency_contact").textContent = p.emergency_contact;
+    document.getElementById("preferred_hospital").textContent = p.preferred_hospital;
+    document.getElementById("ambulance_route").textContent = p.ambulance_route;
+    document.getElementById("ai_risk_summary").textContent = p.ai_risk_summary;
+
+    // Simple AI score from BMI (just a demo)
+    let score = 82; // you can compute from bmi if you want
+    const indicator = document.getElementById("score_indicator");
+    indicator.style.left = score + "%";
+    const scoreText = document.getElementById("score_text");
+    scoreText.textContent =
+      "Stable – within healthy range. Maintain present lifestyle and yearly check-ups.";
+  }
+
+  async function loadPatient() {
+    const params = new URLSearchParams(window.location.search);
+    const fid = params.get("fingerprint_id") || "FT1023";
+
+    // Try backend first, then fall back to local data
+    const url = "http://127.0.0.1:5000/api/patient/" + fid;
+
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.patient) {
+          const p = data.patient;
+          const mapped = {
+            name: p.name,
+            ihealth_id: p.ihealth_id,
+            dob: p.dob,
+            gender: p.gender,
+            mobile: p.mobile,
+            blood_group: p.blood_group,
+            height_cm: p.height_cm,
+            weight_kg: p.weight_kg,
+            bmi: p.bmi,
+            allergies: p.allergies,
+            chronic_conditions: p.chronic_conditions,
+            current_meds: p.current_meds,
+            risk_flags: p.clinical_risk_flags,
+            emergency_contact: p.emergency_contact,
+            preferred_hospital: p.preferred_hospital,
+            ambulance_route: p.ambulance_route,
+            ai_risk_summary: p.ai_risk_summary || LOCAL_PATIENTS["FT1023"].ai_risk_summary
+          };
+          populateFromObject(mapped);
+          return;
+        }
+      }
+    } catch (e) {
+      // ignore and use local
+    }
+
+    const local = LOCAL_PATIENTS[fid] || LOCAL_PATIENTS["FT1023"];
+    populateFromObject(local);
+  }
+
+  // ----- Charts -----
+  function initCharts() {
+    const visits = ["V1","V2","V3","V4","V5"];
+    const systolic = [128,132,139,135,129];
+    const spo2 = [96,97,95,98,99];
+
+    new Chart(document.getElementById("bpChart"), {
+      type: "line",
+      data: {
+        labels: visits,
+        datasets: [{
+          data: systolic,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { suggestedMin: 120, suggestedMax: 140 },
+          x: { ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById("spo2Chart"), {
+      type: "line",
+      data: {
+        labels: visits,
+        datasets: [{
+          data: spo2,
+          borderWidth: 2,
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { suggestedMin: 90, suggestedMax: 100 },
+          x: { ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  loadPatient();
+  initCharts();
+</script>
+
+</body>
+</html>
